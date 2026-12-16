@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Everything that does not need XProtect: the UniFi client, camera-to-port matching, the recovery
+       engine, the activity log and the messages the plugin parts exchange. No package dependencies, so
+       nothing can clash with the assemblies XProtect already loads. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>NetworkCentral.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="NetworkCentral.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,4 @@
+<plugin>
+   <file name="NetworkCentral.Plugin.dll"/>
+   <load env="SmartClient, Administration, Service"/>
+</plugin>

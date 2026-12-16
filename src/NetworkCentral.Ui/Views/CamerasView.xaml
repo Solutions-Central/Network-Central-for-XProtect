@@ -1,0 +1,164 @@
+<UserControl x:Class="NetworkCentral.Ui.Views.CamerasView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:NetworkCentral.Ui.Views"
+             Focusable="False">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/NetworkCentral.Ui;component/Theme/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="Show" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- Two columns: the cameras, then the chosen camera. -->
+    <Grid Margin="40,18,40,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*" />
+            <ColumnDefinition Width="24" />
+            <ColumnDefinition Width="2*" MinWidth="380" />
+        </Grid.ColumnDefinitions>
+
+        <Grid Grid.ColumnSpan="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Cameras" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="{Binding Summary}" Foreground="{StaticResource TextSecondary}" />
+            </StackPanel>
+            <TextBox Grid.Column="1" Style="{StaticResource SearchBox}" Width="260" VerticalAlignment="Bottom" Tag="Search Cameras"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Search Cameras" />
+            <ComboBox Grid.Column="2" Margin="12,0,0,0" Style="{StaticResource Select}" ItemContainerStyle="{StaticResource SelectItem}" VerticalAlignment="Bottom"
+                      ItemsSource="{Binding Filters}" SelectedIndex="{Binding SelectedFilterIndex}" MinWidth="200" AutomationProperties.Name="Show" />
+        </Grid>
+
+        <!-- The list. -->
+        <Border Grid.Row="1" Margin="0,20,0,0" Padding="12,4,12,10" CornerRadius="24" Background="{StaticResource Card}" BorderBrush="{StaticResource Hairline}" BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <!-- Every divider can be dragged; double-click one to reset its column. -->
+                <Grid Height="46">
+                    <Grid.Style>
+                        <!-- Keeps the header over its columns: the rows below lose the scrollbar's 12 px when it shows. -->
+                        <Style TargetType="Grid">
+                            <Setter Property="Margin" Value="12,0" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ComputedVerticalScrollBarVisibility, ElementName=RowScroller}" Value="Visible">
+                                    <Setter Property="Margin" Value="12,0,24,0" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="{Binding Columns[Where]}" />
+                        <ColumnDefinition Width="{Binding Columns[PoE]}" />
+                        <ColumnDefinition Width="{Binding Columns[Status]}" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Camera" Style="{StaticResource ColumnHead}" />
+                    <TextBlock Grid.Column="1" Text="Switch and Port" Style="{StaticResource ColumnHead}" />
+                    <TextBlock Grid.Column="2" Text="PoE" Style="{StaticResource ColumnHead}" />
+                    <TextBlock Grid.Column="3" Text="Status" Style="{StaticResource ColumnHead}" />
+                    <views:ColumnSplitter Grid.Column="1" Layout="{Binding Columns}" Column="Where" />
+                    <views:ColumnSplitter Grid.Column="2" Layout="{Binding Columns}" Column="PoE" />
+                    <views:ColumnSplitter Grid.Column="3" Layout="{Binding Columns}" Column="Status" />
+                </Grid>
+                <ScrollViewer x:Name="RowScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel>
+                        <ItemsControl x:Name="List" ItemsSource="{Binding Rows}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource SelectableRow}" Command="{Binding Open}" MinHeight="56" AutomationProperties.Name="{Binding Name}">
+                                        <Grid Margin="12,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="{Binding Columns[Where]}" />
+                                                <ColumnDefinition Width="{Binding Columns[PoE]}" />
+                                                <ColumnDefinition Width="{Binding Columns[Status]}" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Where}" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                                            <TextBlock Grid.Column="2" Text="{Binding PoeText}" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                                            <ContentPresenter Grid.Column="3" Content="{Binding Pill}" ContentTemplate="{StaticResource PillTemplate}" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Margin="0,36" Text="No Cameras Match" Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center"
+                                   Visibility="{Binding IsEmpty, Converter={StaticResource Show}}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- The chosen camera. -->
+        <ScrollViewer Grid.Row="1" Grid.Column="2" Margin="0,20,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                      Visibility="{Binding HasSelection, Converter={StaticResource Show}}">
+        <Border Style="{StaticResource CardBorder}" Padding="28,24" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock Text="{Binding Selected.Name}" FontSize="26" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Subtitle}" FontSize="14" Foreground="{StaticResource TextTertiary}" Margin="0,2,0,0" />
+                <ContentPresenter Margin="0,14,0,0" Content="{Binding Selected.Pill}" ContentTemplate="{StaticResource PillTemplate}" HorizontalAlignment="Left" />
+                <TextBlock Margin="0,10,0,0" Text="{Binding Selected.Detail}" Foreground="{StaticResource TextLight}" TextWrapping="Wrap" LineHeight="23"
+                           Visibility="{Binding Selected.HasDetail, Converter={StaticResource Show}}" />
+
+                <ItemsControl ItemsSource="{Binding Facts}" Margin="0,14,0,0" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Rectangle Grid.ColumnSpan="2" Height="1" VerticalAlignment="Top" Fill="{StaticResource Hairline}" />
+                                <TextBlock Text="{Binding Label}" Style="{StaticResource FactLabel}" />
+                                <TextBlock Grid.Column="1" Text="{Binding Value}" Style="{StaticResource FactValue}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <StackPanel Margin="0,20,0,0" Visibility="{Binding ShowPowerCycle, Converter={StaticResource Show}}">
+                    <Button Style="{StaticResource ActionButton}" Content="Power Cycle" Command="{Binding PowerCycle}" HorizontalAlignment="Left"
+                            IsEnabled="{Binding CanPowerCycle}" />
+                    <TextBlock Margin="0,8,0,0" Text="{Binding PowerCycleHint}" FontSize="14" Foreground="{StaticResource TextTertiary}" TextWrapping="Wrap"
+                               Visibility="{Binding HasPowerCycleHint, Converter={StaticResource Show}}" />
+                </StackPanel>
+
+                <StackPanel Margin="0,24,0,0" Visibility="{Binding HasRecentActivity, Converter={StaticResource Show}}">
+                    <TextBlock Text="Recent Activity" FontSize="14" FontWeight="Medium" Foreground="{StaticResource TextTertiary}" Margin="0,0,0,6" />
+                    <ItemsControl ItemsSource="{Binding RecentActivity}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding When}" FontSize="14" Foreground="{StaticResource TextTertiary}" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Title}" FontSize="15" Foreground="{Binding TitleBrush}" />
+                                        <TextBlock Text="{Binding Detail}" FontSize="14" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

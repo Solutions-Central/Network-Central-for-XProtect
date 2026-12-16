@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The XProtect (MIP) plugin. It loads in three places:
+         Event Server       - owns the UniFi connection, watches cameras, power cycles, raises events.
+         Management Client  - the UniFi console settings and per-camera choices.
+         Smart Client       - the Network tab and the Power Cycle button on camera views. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>NetworkCentral.Plugin</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- XProtect supplies these assemblies at run time, so they are compiled against but never copied to the output. -->
+    <PackageReference Include="MilestoneSystems.VideoOS.Platform" Version="26.1.2" ExcludeAssets="runtime" />
+    <ProjectReference Include="..\NetworkCentral.Core\NetworkCentral.Core.csproj" />
+    <ProjectReference Include="..\NetworkCentral.Vendors.Unifi\NetworkCentral.Vendors.Unifi.csproj" />
+    <ProjectReference Include="..\NetworkCentral.Ui\NetworkCentral.Ui.csproj" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="plugin.def" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,37 @@
+name: Release
+
+# Push a tag such as v0.10.2 to build that release and publish its installer on GitHub.
+# The tag must match the Version in Directory.Build.props. Versions before 1.0 are published as pre-releases.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build, test and make the installer
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: Publish the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $msi = Get-ChildItem artifacts -Filter 'NetworkCentral-*.msi' | Select-Object -First 1
+          if (-not $msi) { throw 'No installer was built.' }
+          $version = $msi.BaseName.Substring('NetworkCentral-'.Length)
+          if ("v$version" -ne $env:TAG) { throw "The tag $env:TAG does not match the built version $version (Directory.Build.props)." }
+          $pre = if ($version.StartsWith('0.')) { '--prerelease' } else { '' }
+          gh release create $env:TAG $msi.FullName $pre --title "Network Central for XProtect $env:TAG" --notes-file CHANGELOG.md

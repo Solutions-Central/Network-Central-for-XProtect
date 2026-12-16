@@ -1,0 +1,215 @@
+<UserControl x:Class="NetworkCentral.Ui.Views.SwitchesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:NetworkCentral.Ui.Views"
+             Focusable="False">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/NetworkCentral.Ui;component/Theme/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="Show" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- Two columns: the switches, then the chosen switch drawn port by port. -->
+    <Grid Margin="40,18,40,24">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320" />
+            <ColumnDefinition Width="24" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="Switches" Style="{StaticResource SectionTitle}" />
+            <TextBlock Text="Where XProtect Devices Connect" Foreground="{StaticResource TextSecondary}" />
+            <Border Margin="0,20,0,0" Padding="8,4,8,8" CornerRadius="24" Background="{StaticResource Card}" BorderBrush="{StaticResource Hairline}" BorderThickness="1">
+                <StackPanel>
+                    <!-- People with the Edit permission drag switches into the order of their rack; everyone sees that order. -->
+                    <ItemsControl x:Name="List" ItemsSource="{Binding Switches}" Focusable="False" AllowDrop="{Binding MayArrange}" Background="Transparent"
+                                  PreviewMouseLeftButtonDown="OnListMouseDown" PreviewMouseMove="OnListMouseMove"
+                                  DragOver="OnListDragOver" Drop="OnListDrop" DragLeave="OnListDragLeave">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Button Style="{StaticResource SelectableRow}" Command="{Binding Open}" MinHeight="64" AutomationProperties.Name="{Binding Name}">
+                                        <Grid Margin="8,8,14,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Path Margin="0,0,12,0" VerticalAlignment="Center" Cursor="SizeNS" ToolTip="Drag to Reorder (or Alt+Up and Alt+Down)"
+                                                  Data="M0,0 H3 V3 H0 Z M6,0 H9 V3 H6 Z M0,6 H3 V9 H0 Z M6,6 H9 V9 H6 Z M0,12 H3 V15 H0 Z M6,12 H9 V15 H6 Z"
+                                                  Fill="{StaticResource TextTertiary}"
+                                                  Visibility="{Binding DataContext.MayArrange, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource Show}}" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Name}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Model}" FontSize="14" Foreground="{StaticResource TextTertiary}" />
+                                                    <TextBlock Text=" · " FontSize="14" Foreground="{StaticResource TextTertiary}" />
+                                                    <TextBlock Text="{Binding StatusText}" FontSize="14" Foreground="{Binding StatusBrush}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                    <Rectangle Height="3" RadiusX="1.5" RadiusY="1.5" Margin="8,-1,8,0" VerticalAlignment="Top" Fill="{StaticResource Accent}" IsHitTestVisible="False"
+                                               Visibility="{Binding DropBefore, Converter={StaticResource Show}}" />
+                                    <Rectangle Height="3" RadiusX="1.5" RadiusY="1.5" Margin="8,0,8,-2" VerticalAlignment="Bottom" Fill="{StaticResource Accent}" IsHitTestVisible="False"
+                                               Visibility="{Binding DropAfter, Converter={StaticResource Show}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Margin="0,30" Text="No XProtect Devices Found on the Switches" Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"
+                               Visibility="{Binding IsEmpty, Converter={StaticResource Show}}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                      Visibility="{Binding HasSelection, Converter={StaticResource Show}}">
+            <StackPanel>
+                <TextBlock Text="{Binding Selected.Name}" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="{Binding Subtitle}" Foreground="{StaticResource TextSecondary}" />
+
+                <!-- PoE on the whole switch: cameras, other devices (a total, never named), and what is left of the budget. -->
+                <WrapPanel Orientation="Horizontal" Margin="0,10,0,0" Visibility="{Binding HasPoe, Converter={StaticResource Show}}">
+                    <TextBlock Text="PoE" FontWeight="Medium" Foreground="{StaticResource TextTertiary}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <Border Width="240" Height="8" CornerRadius="4" Background="{StaticResource Hairline}" VerticalAlignment="Center" Margin="0,0,14,0"
+                            Visibility="{Binding HasPoeBudget, Converter={StaticResource Show}}" ToolTip="{Binding PoeDetail}">
+                        <StackPanel Orientation="Horizontal" ClipToBounds="True">
+                            <Rectangle Width="{Binding PoeCameraWidth}" Fill="{StaticResource Accent}" />
+                            <Rectangle Width="{Binding PoeOtherWidth}" Fill="{StaticResource TextTertiary}" Opacity="0.75" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{Binding PoeText}" Foreground="{Binding PoeBrush}" FontWeight="Medium" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding PoeDetail}" Foreground="{StaticResource TextTertiary}" FontSize="14" VerticalAlignment="Center" Margin="16,0,0,0" />
+                </WrapPanel>
+
+                <!-- The front of the switch. -->
+                <Border Margin="0,20,0,0" Padding="22,20" CornerRadius="24" Background="{StaticResource Card}" BorderBrush="{StaticResource Hairline}" BorderThickness="1">
+                    <StackPanel>
+                        <!-- Ports in the blocks this model has on its front; shrinks to fit on narrow screens. -->
+                        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+                            <ItemsControl ItemsSource="{Binding Blocks}" Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="{Binding Margin}" VerticalAlignment="{Binding VerticalAlignment}" Padding="3" CornerRadius="10"
+                                                Background="#0D1116" BorderBrush="{StaticResource Hairline}" BorderThickness="1">
+                                            <ItemsControl ItemsSource="{Binding Tiles}" Focusable="False">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <UniformGrid Rows="{Binding Rows}" Columns="{Binding Columns}" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Style="{StaticResource PortTile}" Command="{Binding Select}" Width="34" Height="40" Margin="3" IsEnabled="{Binding Selectable}"
+                                                                ToolTip="{Binding ToolTip}" ToolTipService.ShowOnDisabled="True" Visibility="{Binding TileVisibility}" AutomationProperties.Name="{Binding ToolTip}" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Viewbox>
+                        <StackPanel Orientation="Horizontal" Margin="3,14,0,0" TextElement.FontSize="13" TextElement.Foreground="{StaticResource TextTertiary}">
+                            <Border Width="14" Height="12" CornerRadius="3" Background="{StaticResource PortUp}" BorderBrush="{StaticResource PortUpBorder}" BorderThickness="1" VerticalAlignment="Center" />
+                            <TextBlock Text="Link" Margin="6,0,18,0" />
+                            <Path Data="M4.5,0 L0.5,5.5 L3.5,5.5 L2.5,10 L6.5,4 L3.5,4 Z" Fill="{StaticResource Warn}" Width="7" Height="10" Stretch="Uniform" VerticalAlignment="Center" />
+                            <TextBlock Text="Power Drawn" Margin="6,0,18,0" />
+                            <Border Width="14" Height="12" CornerRadius="3" Background="#101419" BorderBrush="{StaticResource PortDownBorder}" BorderThickness="1" VerticalAlignment="Center" />
+                            <TextBlock Text="Other Port" Margin="6,0,18,0" />
+                            <Border Width="14" Height="12" CornerRadius="3" Background="{StaticResource PortUp}" BorderBrush="{StaticResource Warn}" BorderThickness="2" VerticalAlignment="Center" />
+                            <TextBlock Text="Camera Offline" Margin="6,0,18,0" />
+                            <Border Width="14" Height="12" CornerRadius="3" Background="{StaticResource PortDown}" BorderBrush="{StaticResource Alarm}" BorderThickness="2" VerticalAlignment="Center" />
+                            <TextBlock Text="Recovery Failed" Margin="6,0,0,0" />
+                        </StackPanel>
+
+                        <!-- The picked port: what it is and what can be done. Its details are in the list below. -->
+                        <Grid Margin="0,18,0,0" Visibility="{Binding HasPort, Converter={StaticResource Show}}">
+                            <Rectangle Height="1" VerticalAlignment="Top" Fill="{StaticResource Hairline}" />
+                            <Grid Margin="3,16,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <!-- Sized to its content, so the link sits right after the title; a long title is cut short, never the link. -->
+                                <DockPanel HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,16,0">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" FontSize="14" Content="Open Camera" Command="{Binding OpenDevice}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                            Visibility="{Binding PortHasCamera, Converter={StaticResource Show}}" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding PortMore}" ToolTip="{Binding PortNames}" Margin="8,0,0,0" FontSize="18" FontWeight="Medium"
+                                               Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding PortTitle}" ToolTip="{Binding PortNames}" FontSize="18" FontWeight="Medium" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding ShowPowerCycle, Converter={StaticResource Show}}">
+                                    <TextBlock Margin="0,0,14,0" MaxWidth="300" Text="{Binding PowerCycleHint}" FontSize="14" Foreground="{StaticResource TextTertiary}" TextWrapping="Wrap" TextAlignment="Right"
+                                               VerticalAlignment="Center" Visibility="{Binding HasPowerCycleHint, Converter={StaticResource Show}}" />
+                                    <Button Style="{StaticResource ActionButton}" Content="Power Cycle Port" Command="{Binding PowerCycle}" IsEnabled="{Binding CanPowerCycle}" />
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Margin="4,16,0,0" FontSize="14" Foreground="{StaticResource TextTertiary}" TextWrapping="Wrap"
+                           Text="The network controller shows these cameras on this switch but not which ports. An administrator can set their ports in the Management Client."
+                           Visibility="{Binding NoPortsKnown, Converter={StaticResource Show}}" />
+
+                <!-- The XProtect ports as a list, for reading rather than looking. -->
+                <Border Margin="0,16,0,0" Padding="12,4,12,10" Visibility="{Binding HasPort, Converter={StaticResource Show}}" CornerRadius="24" Background="{StaticResource Card}" BorderBrush="{StaticResource Hairline}" BorderThickness="1">
+                    <StackPanel>
+                        <!-- Every divider can be dragged; double-click one to reset its column. -->
+                        <Grid Height="46" Margin="12,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{Binding Columns[Port]}" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="{Binding Columns[Link]}" />
+                                <ColumnDefinition Width="{Binding Columns[PoE]}" />
+                                <ColumnDefinition Width="{Binding Columns[Status]}" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Port" Style="{StaticResource ColumnHead}" />
+                            <TextBlock Grid.Column="1" Text="Camera" Style="{StaticResource ColumnHead}" />
+                            <TextBlock Grid.Column="2" Text="Link" Style="{StaticResource ColumnHead}" />
+                            <TextBlock Grid.Column="3" Text="PoE" Style="{StaticResource ColumnHead}" />
+                            <TextBlock Grid.Column="4" Text="Status" Style="{StaticResource ColumnHead}" />
+                            <views:ColumnSplitter Grid.Column="0" Layout="{Binding Columns}" Column="Port" />
+                            <views:ColumnSplitter Grid.Column="2" Layout="{Binding Columns}" Column="Link" />
+                            <views:ColumnSplitter Grid.Column="3" Layout="{Binding Columns}" Column="PoE" />
+                            <views:ColumnSplitter Grid.Column="4" Layout="{Binding Columns}" Column="Status" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Ports}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource SelectableRow}" Command="{Binding Select}" MinHeight="48" AutomationProperties.Name="{Binding Number}">
+                                        <Grid Margin="12,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="{Binding Columns[Port]}" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="{Binding Columns[Link]}" />
+                                                <ColumnDefinition Width="{Binding Columns[PoE]}" />
+                                                <ColumnDefinition Width="{Binding Columns[Status]}" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Number}" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Device}" Foreground="{Binding DeviceBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                                            <TextBlock Grid.Column="2" Text="{Binding LinkText}" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                                            <TextBlock Grid.Column="3" Text="{Binding PoeText}" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                                            <ContentPresenter Grid.Column="4" Content="{Binding Pill}" ContentTemplate="{StaticResource PillTemplate}"
+                                                              Visibility="{Binding HasPill, Converter={StaticResource Show}}" Margin="0,6" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NetworkCentral.Core/NetworkCentral.Core.csproj" />
+    <Project Path="src/NetworkCentral.Ui/NetworkCentral.Ui.csproj" />
+    <Project Path="src/NetworkCentral.Plugin/NetworkCentral.Plugin.csproj" />
+    <Project Path="src/NetworkCentral.Vendors.Unifi/NetworkCentral.Vendors.Unifi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NetworkCentral.Tests/NetworkCentral.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/NetworkCentral.Preview/NetworkCentral.Preview.csproj" />
+    <Project Path="tools/NetworkCentral.Probe/NetworkCentral.Probe.csproj" />
+  </Folder>
+</Solution>

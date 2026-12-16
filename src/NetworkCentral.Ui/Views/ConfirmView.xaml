@@ -1,0 +1,36 @@
+<UserControl x:Class="NetworkCentral.Ui.Views.ConfirmView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/NetworkCentral.Ui;component/Theme/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="Show" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Border Style="{StaticResource CardBorder}" Padding="32,28" Background="{StaticResource Card}" BorderBrush="{StaticResource ControlBorder}"
+            TextElement.FontFamily="{StaticResource AppFont}" TextElement.FontSize="16" TextElement.Foreground="{StaticResource Text}">
+        <StackPanel>
+            <TextBlock Text="{Binding Title}" FontSize="26" TextWrapping="Wrap" />
+
+            <TextBlock Margin="0,14,0,0" Text="{Binding Body}" Foreground="{StaticResource TextLight}" TextWrapping="Wrap" LineHeight="24"
+                       Visibility="{Binding IsAsking, Converter={StaticResource Show}}" />
+            <TextBlock Margin="0,12,0,0" Text="{Binding Warning}" Foreground="{StaticResource Warn}" TextWrapping="Wrap" LineHeight="24"
+                       Visibility="{Binding HasWarning, Converter={StaticResource Show}}" />
+            <TextBlock Margin="0,14,0,0" Text="{Binding Result}" Foreground="{StaticResource TextLight}" TextWrapping="Wrap" LineHeight="24"
+                       Visibility="{Binding IsDone, Converter={StaticResource Show}}" />
+
+            <StackPanel Margin="0,26,0,0" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource SecondaryButton}" Content="Cancel" Command="{Binding Close}" IsCancel="True"
+                        Visibility="{Binding IsAsking, Converter={StaticResource Show}}" />
+                <Button Margin="12,0,0,0" Style="{StaticResource ActionButton}" Content="{Binding ConfirmText}" Command="{Binding Confirm}"
+                        Visibility="{Binding IsAsking, Converter={StaticResource Show}}" />
+                <Button Style="{StaticResource ActionButton}" Content="Done" Command="{Binding Close}"
+                        Visibility="{Binding IsDone, Converter={StaticResource Show}}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

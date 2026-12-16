@@ -1,0 +1,142 @@
+<UserControl x:Class="NetworkCentral.Ui.Views.OverviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/NetworkCentral.Ui;component/Theme/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="Show" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <!-- One centered column: how things are, the one camera that needs a response, then the switches. -->
+        <Grid MaxWidth="860" Margin="24,30,24,48">
+            <StackPanel>
+                <TextBlock Text="{Binding Headline}" FontSize="46" FontWeight="Light" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock Margin="0,8,0,0" Text="{Binding Subline}" FontSize="16" Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center" />
+
+                <!-- The console is not answering: say so first, because nothing below can be trusted fully. -->
+                <Border Style="{StaticResource CardBorder}" Margin="0,30,0,0" Visibility="{Binding HasControllerProblem, Converter={StaticResource Show}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding ControllerProblemTitle}" FontSize="20" FontWeight="Medium" Foreground="{StaticResource AlarmText}" />
+                        <TextBlock Margin="0,4,0,0" Text="{Binding ControllerProblemDetail}" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- No console configured yet. -->
+                <Border Style="{StaticResource CardBorder}" Margin="0,30,0,0" Visibility="{Binding NoController, Converter={StaticResource Show}}">
+                    <StackPanel>
+                        <TextBlock Text="No Network Controller Is Set Up" FontSize="20" FontWeight="Medium" />
+                        <TextBlock Margin="0,4,0,0" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
+                                   Text="An administrator adds one in the Management Client, under Devices, Network Central." />
+                    </StackPanel>
+                </Border>
+
+                <!-- The one camera that needs a response. -->
+                <Border Style="{StaticResource CardBorder}" Margin="0,30,0,0" Visibility="{Binding HasLead, Converter={StaticResource Show}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ContentPresenter Content="{Binding Lead.Pill}" ContentTemplate="{StaticResource PillTemplate}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                        <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
+                            <Button Command="{Binding OpenLead}" Cursor="Hand" HorizontalAlignment="Left" FocusVisualStyle="{StaticResource FocusRing}"
+                                    AutomationProperties.Name="{Binding Lead.Name}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <TextBlock x:Name="T" Text="{Binding Lead.Name}" FontSize="20" FontWeight="Medium" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Text}" />
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="T" Property="TextDecorations" Value="Underline" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <TextBlock Text="{Binding Lead.Where}" FontSize="14" Foreground="{StaticResource TextTertiary}" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding Lead.Detail}" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <TextBlock Text="{Binding LeadHint}" FontSize="14" Foreground="{StaticResource TextTertiary}" TextWrapping="Wrap" Margin="0,6,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding LeadHint}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                        <Button Grid.Column="2" Style="{StaticResource ActionButton}" Content="Power Cycle" Command="{Binding PowerCycleLead}"
+                                VerticalAlignment="Center" Visibility="{Binding LeadCanPowerCycle, Converter={StaticResource Show}}" />
+                    </Grid>
+                </Border>
+
+                <!-- Anything else that needs attention, quietly. -->
+                <ItemsControl ItemsSource="{Binding Others}" Margin="0,10,0,0" Focusable="False" Visibility="{Binding HasOthers, Converter={StaticResource Show}}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource RowButton}" Command="{Binding Open}" AutomationProperties.Name="{Binding Name}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="170" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter Content="{Binding Pill}" ContentTemplate="{StaticResource PillTemplate}" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,6">
+                                        <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Detail}" FontSize="14" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="›" Foreground="{StaticResource TextTertiary}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Style="{StaticResource LinkButton}" Margin="0,12,0,0" FontSize="14" HorizontalAlignment="Center" Content="{Binding SeeAllText}"
+                        Command="{Binding SeeAll}" Visibility="{Binding HasSeeAll, Converter={StaticResource Show}}" />
+
+                <!-- Nothing needs attention. -->
+                <Border Style="{StaticResource CardBorder}" Margin="0,30,0,0" Visibility="{Binding AllWell, Converter={StaticResource Show}}">
+                    <StackPanel>
+                        <TextBlock Text="Nothing Needs Attention" FontSize="20" FontWeight="Medium" />
+                        <TextBlock Margin="0,4,0,0" Text="{Binding QuietDetail}" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- The switches, one row each. -->
+                <ItemsControl ItemsSource="{Binding Switches}" Margin="0,26,0,0" Focusable="False" Visibility="{Binding HasSwitches, Converter={StaticResource Show}}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource RowButton}" Command="{Binding Open}" AutomationProperties.Name="{Binding Name}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="130" />
+                                        <ColumnDefinition Width="90" />
+                                        <ColumnDefinition Width="170" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="Medium" />
+                                        <TextBlock Text="{Binding Model}" Margin="10,0,0,1" FontSize="14" Foreground="{StaticResource TextTertiary}" VerticalAlignment="Bottom" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding CamerasText}" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Text="{Binding WattsText}" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="3" Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="›" Foreground="{StaticResource TextTertiary}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

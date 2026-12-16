@@ -1,0 +1,35 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <!-- UpgradeCode never changes: it lets a newer version replace an older one in place. It is the same code
+       the product had as "UniFi Network for Milestone XProtect" (0.9.x), so Network Central replaces that
+       install: the old MIPPlugins\XpUnifi folder is removed, so the plugin is never loaded twice. -->
+  <Package Name="Network Central for XProtect"
+           Manufacturer="Solutions Central"
+           Version="$(ProductVersion)"
+           UpgradeCode="b551c63f-4cf1-4508-a737-85249c9963f0"
+           Scope="perMachine"
+           Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." Schedule="afterInstallInitialize" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Property Id="ARPCOMMENTS" Value="Network visibility and PoE power cycling for camera switches in Milestone XProtect. Supports Ubiquiti UniFi." />
+    <WixVariable Id="WixUILicenseRtf" Value="Notice.rtf" />
+
+    <!-- XProtect loads plugins from C:\Program Files\Milestone\MIPPlugins on every server and client. -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="MilestoneFolder" Name="Milestone">
+        <Directory Id="MipPluginsFolder" Name="MIPPlugins">
+          <Directory Id="INSTALLFOLDER" Name="NetworkCentral" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Plugin" Title="Network Central Plugin" Level="1">
+      <Files Include="$(StageDir)\**" Directory="INSTALLFOLDER" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_Minimal" />
+  </Package>
+</Wix>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Ubiquiti UniFi: the Integration API (API key) plus the older controller API for port detail, and the
+       INetworkVendor that plugs it into Network Central. Like Core, no package dependencies, so nothing can
+       clash with the assemblies XProtect already loads. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>NetworkCentral.Vendors.Unifi</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="NetworkCentral.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NetworkCentral.Core\NetworkCentral.Core.csproj" />
+  </ItemGroup>
+
+</Project>
